@@ -275,3 +275,42 @@ async def test_failed_login_is_not_logged_as_success(
     with pytest.raises(Exception):  # noqa: B017
         await api.async_fetch([POD], include_history=False)
     assert not [r for r in caplog.records if "reușit" in r.getMessage()]
+
+
+# ------------------------------------------------------------ card „Device info”
+
+
+@pytest.mark.usefixtures("patched_session")
+async def test_device_card_shows_model_by_manufacturer(
+    hass: HomeAssistant, portal
+) -> None:
+    entry = _entry()
+    await _setup(hass, entry)
+    (device,) = dr.async_get(hass).devices.values()
+    assert device.model == "Rețele Electrice"
+    assert device.manufacturer == "Alexandru Viziteu"
+    assert f"{device.model} by {device.manufacturer}" == (
+        "Rețele Electrice by Alexandru Viziteu"
+    )
+
+
+@pytest.mark.usefixtures("patched_session")
+async def test_existing_device_gets_new_manufacturer_and_model_on_setup(
+    hass: HomeAssistant, portal
+) -> None:
+    entry = _entry()
+    entry.add_to_hass(hass)
+    old = dr.async_get(hass).async_get_or_create(
+        config_entry_id=entry.entry_id,
+        identifiers={(DOMAIN, f"{entry.entry_id}_{POD}")},
+        name=f"Rețele Electrice {POD[-4:]}",
+        manufacturer="Rețele Electrice România",
+        model="Loc de consum",
+    )
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    new = dr.async_get(hass).async_get(old.id)
+    assert new.manufacturer == "Alexandru Viziteu"
+    assert new.model == "Rețele Electrice"
+    assert len(dr.async_get(hass).devices) == 1  # același device, nu unul nou
+    assert new.identifiers == old.identifiers and new.name == old.name
