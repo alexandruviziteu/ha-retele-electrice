@@ -21,8 +21,8 @@ class RetelePodEntity(CoordinatorEntity[ReteleCoordinator]):
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, f"{entry_id}_{pod}")},
             name=f"Rețele Electrice {pod[-4:]}",
-            manufacturer="Rețele Electrice România",
-            model="Loc de consum",
+            manufacturer="Alexandru Viziteu",
+            model="Rețele Electrice",
         )
 
     @property
