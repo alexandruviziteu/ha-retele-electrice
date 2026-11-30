@@ -621,9 +621,17 @@ class ReteleApi:
     # --- interfață publică
 
     async def _fetch(
-        self, pods: Iterable[str] | None, include_history: bool
+        self, pods: Iterable[str] | None, include_history: bool, fresh: bool
     ) -> dict[str, PodSnapshot]:
+        """Citește POD-urile. `fresh` = sesiunea tocmai a fost creată.
+
+        O sesiune expirată poate întoarce `SUCCESS` cu o listă de POD-uri goală,
+        fără semnal explicit. Dacă sesiunea nu e proaspătă, rezultatul gol e
+        tratat ca expirare (se reia login-ul o singură dată).
+        """
         records = await self._pod_records()
+        if not records and not fresh:
+            raise ReteleSessionExpiredError("Lista de POD-uri este goală")
         wanted = set(pods) if pods is not None else None
         result: dict[str, PodSnapshot] = {}
         for record in records:
@@ -632,6 +640,10 @@ class ReteleApi:
                 continue
             result[pod] = await self._fetch_pod(record, include_history)
         return result
+
+    def invalidate_session(self) -> None:
+        """Forțează un login nou la următorul ciclu."""
+        self._authenticated = False
 
     async def async_list_pods(self) -> list[str]:
         """Login + lista identificatorilor de POD (config flow)."""
@@ -649,18 +661,27 @@ class ReteleApi:
                 await self._login()
                 logged_in_now = True
             try:
-                return await self._fetch(pods, include_history)
+                result = await self._fetch(pods, include_history, logged_in_now)
             except ReteleSessionExpiredError:
                 self._authenticated = False
                 if logged_in_now:
                     raise ReteleResponseError(
                         "Sesiunea a fost respinsă imediat după login"
                     ) from None
+            else:
+                return self._checked(result)
             await self._login()
             try:
-                return await self._fetch(pods, include_history)
+                result = await self._fetch(pods, include_history, True)
             except ReteleSessionExpiredError:
                 self._authenticated = False
                 raise ReteleResponseError(
                     "Sesiunea a fost respinsă imediat după login"
                 ) from None
+            return self._checked(result)
+
+    def _checked(self, result: dict[str, PodSnapshot]) -> dict[str, PodSnapshot]:
+        """Un rezultat gol nu lasă sesiunea marcată ca valabilă."""
+        if not result:
+            self._authenticated = False
+        return result
