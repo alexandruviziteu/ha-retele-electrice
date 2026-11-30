@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.3] - 2026-11-30
+
+### Modificat
+
+- Cardul „Device info” din Home Assistant arată acum „Rețele Electrice by Alexandru Viziteu” (model „Rețele Electrice”, producător „Alexandru Viziteu”). Un dispozitiv existent își actualizează valorile la reload; numele, identificatorii și ID-urile entităților rămân neschimbate.
+
 ## [0.1.2] - 2026-11-30
 
 ### Modificat
