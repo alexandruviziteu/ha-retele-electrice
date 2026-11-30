@@ -1,0 +1,94 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Rețele Electrice România",
+        "description": "Your contulmeu.reteleelectrice.ro account. The password is stored only in Home Assistant.",
+        "data": {
+          "username": "Email",
+          "password": "Password"
+        }
+      },
+      "select_pods": {
+        "title": "Consumption places",
+        "description": "Choose the consumption places (POD) to track.",
+        "data": {
+          "pods": "POD"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reauthentication",
+        "description": "The password for {username} is no longer accepted. Enter the new password.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid email or password.",
+      "cannot_connect": "Cannot connect to the portal or unexpected response.",
+      "no_pods": "The account has no consumption places.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "Account is already configured.",
+      "reauth_successful": "Reauthentication successful."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "data": {
+          "scan_interval": "Update interval (minutes)",
+          "reference_reading": "Reference reading",
+          "price_per_kwh": "Price (RON/kWh, VAT included)"
+        },
+        "data_description": {
+          "price_per_kwh": "Optional. Without a price the estimated cost is unavailable.",
+          "scan_interval": "How often the instant index is requested. Minimum 30 minutes.",
+          "reference_reading": "“Real readings only” follows the billing period (monthly). “Any type” also includes automatic readings."
+        }
+      }
+    }
+  },
+  "selector": {
+    "reference_reading": {
+      "options": {
+        "real": "Real readings only (monthly)",
+        "any": "Newest reading, any type"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "meter_index": {
+        "name": "Instant index"
+      },
+      "last_transmission": {
+        "name": "Last meter transmission"
+      },
+      "reference_index": {
+        "name": "Reading index"
+      },
+      "consumption_since_reading": {
+        "name": "Consumption since last reading"
+      },
+      "estimated_cost": {
+        "name": "Estimated cost"
+      },
+      "location_details": {
+        "name": "Consumption place details"
+      },
+      "meter_type": {
+        "name": "Meter type"
+      },
+      "meter_serial": {
+        "name": "Meter serial"
+      },
+      "address": {
+        "name": "Consumption place address"
+      }
+    }
+  }
+}

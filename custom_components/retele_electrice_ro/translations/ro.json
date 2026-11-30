@@ -1,0 +1,94 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Rețele Electrice România",
+        "description": "Datele contului de pe contulmeu.reteleelectrice.ro. Parola se păstrează doar în Home Assistant.",
+        "data": {
+          "username": "E-mail",
+          "password": "Parolă"
+        }
+      },
+      "select_pods": {
+        "title": "Locuri de consum",
+        "description": "Alege locurile de consum (POD) de urmărit.",
+        "data": {
+          "pods": "POD"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reautentificare",
+        "description": "Parola pentru {username} nu mai este acceptată. Introdu parola nouă.",
+        "data": {
+          "password": "Parolă"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "E-mail sau parolă incorecte.",
+      "cannot_connect": "Nu mă pot conecta la portal sau răspunsul nu a fost cel așteptat.",
+      "no_pods": "Contul nu are locuri de consum.",
+      "unknown": "Eroare neașteptată."
+    },
+    "abort": {
+      "already_configured": "Contul este deja configurat.",
+      "reauth_successful": "Reautentificare reușită."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opțiuni",
+        "data": {
+          "scan_interval": "Interval de actualizare (minute)",
+          "reference_reading": "Citirea de referință",
+          "price_per_kwh": "Preț (RON/kWh, TVA inclus)"
+        },
+        "data_description": {
+          "price_per_kwh": "Opțional. Fără preț, costul estimat rămâne indisponibil.",
+          "scan_interval": "Cât de des se cere indexul instant. Minim 30 de minute.",
+          "reference_reading": "„Doar citirea reală” urmărește perioada de facturare (lunar). „Orice tip” include și citirile automate."
+        }
+      }
+    }
+  },
+  "selector": {
+    "reference_reading": {
+      "options": {
+        "real": "Doar citirea reală (lunară)",
+        "any": "Cea mai nouă citire, orice tip"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "meter_index": {
+        "name": "Index instant"
+      },
+      "last_transmission": {
+        "name": "Ultima transmisie a contorului"
+      },
+      "reference_index": {
+        "name": "Index citit"
+      },
+      "consumption_since_reading": {
+        "name": "Consum de la ultima citire"
+      },
+      "estimated_cost": {
+        "name": "Cost estimat"
+      },
+      "location_details": {
+        "name": "Detalii loc de consum"
+      },
+      "meter_type": {
+        "name": "Tip contor"
+      },
+      "meter_serial": {
+        "name": "Serie contor"
+      },
+      "address": {
+        "name": "Adresă loc de consum"
+      }
+    }
+  }
+}
