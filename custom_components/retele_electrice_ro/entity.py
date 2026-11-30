@@ -22,7 +22,7 @@ class RetelePodEntity(CoordinatorEntity[ReteleCoordinator]):
             identifiers={(DOMAIN, f"{entry_id}_{pod}")},
             name=f"Rețele Electrice {pod[-4:]}",
             manufacturer="Alexandru Viziteu",
-            model="Rețele Electrice",
+            model="Rețele Electrice România",
         )
 
     @property
