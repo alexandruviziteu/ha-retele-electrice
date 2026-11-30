@@ -4,6 +4,8 @@ Integrare custom (neoficială) pentru contul de pe `contulmeu.reteleelectrice.ro
 
 > **Neoficială.** Proiect independent, fără legătură cu Rețele Electrice România. Portalul nu are API public; integrarea folosește aceleași pagini ca browserul și poate înceta să funcționeze dacă portalul se schimbă. Doar **citește** informații: nu modifică nimic în cont.
 
+![Senzorii integrării în Home Assistant](https://raw.githubusercontent.com/alexandruviziteu/ha-retele-electrice/main/docs/senzori.png)
+
 ## Ce primești
 
 Pentru fiecare loc de consum (POD) cu contor inteligent, un device „Rețele Electrice <ultimele 4 caractere ale POD>” cu senzorii:
