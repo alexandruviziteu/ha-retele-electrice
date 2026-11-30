@@ -106,6 +106,10 @@ Cod sub licență [MIT](LICENSE). Contribuțiile și raportările de probleme su
 
 Iconița din `brand/` este un desen generic (cadran cu fulger), generat cu Claude (Anthropic) la cererea autorului și distribuit sub aceeași licență MIT. Nu folosește elemente grafice oficiale.
 
+## Susține proiectul
+
+Integrarea este și rămâne gratuită (MIT). Dacă îți e utilă și vrei să sprijini dezvoltarea altor integrări, poți face o donație **opțională** prin [Revolut](https://revolut.me/alexang9m9). Nu e necesară pentru folosirea integrării.
+
 ---
 
 ## English
