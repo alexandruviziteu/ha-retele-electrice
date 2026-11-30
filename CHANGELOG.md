@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.1] - 2026-11-30
+
+### Corectat
+
+- Sesiune expirată fără semnal: când portalul răspundea cu o listă goală de locuri de consum, entitățile rămâneau „Unavailable” până la reconectarea manuală. Acum integrarea reia singură autentificarea, o dată pe ciclu de actualizare.
+
 ## [0.1.0] - 2026-11-30
 
 ### Cerințe
