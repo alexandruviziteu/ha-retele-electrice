@@ -183,7 +183,10 @@ class ReteleOptionsFlow(OptionsFlowWithReload):
         schema: dict[Any, Any] = {
             vol.Required(
                 CONF_SCAN_INTERVAL,
-                default=options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
+                default=max(
+                    options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
+                    MIN_SCAN_INTERVAL,
+                ),
             ): vol.All(vol.Coerce(int), vol.Range(min=MIN_SCAN_INTERVAL, max=1440)),
             vol.Required(
                 CONF_REFERENCE_READING,

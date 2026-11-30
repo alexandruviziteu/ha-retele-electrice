@@ -105,12 +105,14 @@ SENSORS: tuple[ReteleSensorDescription, ...] = (
     ReteleSensorDescription(
         key="meter_serial",
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
         value_fn=lambda d: d.identity.get("meter_serial"),
         needs_smart_meter=False,
     ),
     ReteleSensorDescription(
         key="address",
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
         value_fn=lambda d: d.identity.get("address"),
         needs_smart_meter=False,
     ),

@@ -20,6 +20,7 @@ import json
 import logging
 import math
 import re
+import time
 import uuid
 from collections.abc import Iterable
 from dataclasses import dataclass, field
@@ -380,6 +381,7 @@ class ReteleApi:
         self._aura_context: dict[str, Any] | None = None
         self._aura_token: str | None = None
         self._aura_counter = itertools.count(1)
+        self._login_at: float | None = None
 
     # --- transport
 
@@ -478,6 +480,15 @@ class ReteleApi:
         if not self._aura_token:
             raise ReteleResponseError("Tokenul de sesiune nu a fost găsit")
         self._authenticated = True
+        now = time.monotonic()
+        if self._login_at is None:
+            _LOGGER.info("Login reușit în portal (prima sesiune)")
+        else:
+            _LOGGER.info(
+                "Login nou reușit în portal; sesiunea anterioară a durat %d min",
+                (now - self._login_at) // 60,
+            )
+        self._login_at = now
 
     async def async_login(self) -> None:
         """Login explicit (config flow)."""
@@ -640,10 +651,6 @@ class ReteleApi:
                 continue
             result[pod] = await self._fetch_pod(record, include_history)
         return result
-
-    def invalidate_session(self) -> None:
-        """Forțează un login nou la următorul ciclu."""
-        self._authenticated = False
 
     async def async_list_pods(self) -> list[str]:
         """Login + lista identificatorilor de POD (config flow)."""

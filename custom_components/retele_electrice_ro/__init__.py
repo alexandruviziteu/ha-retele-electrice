@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
 
 from .api import ReteleApi
-from .const import CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL
+from .const import CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL, MIN_SCAN_INTERVAL
 from .coordinator import ReteleCoordinator
 
 PLATFORMS = [Platform.SENSOR]
@@ -22,7 +22,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ReteleConfigEntry) -> bo
     # sesiune care nu trebuie amestecate cu sesiunea partajată a Home Assistant.
     session = async_create_clientsession(hass, cookie_jar=aiohttp.CookieJar())
     api = ReteleApi(session, entry.data[CONF_USERNAME], entry.data[CONF_PASSWORD])
-    minutes = entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
+    # Valorile salvate sub minim (versiuni vechi) se tratează ca minimul.
+    minutes = max(
+        entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL), MIN_SCAN_INTERVAL
+    )
     coordinator = ReteleCoordinator(hass, entry, api, minutes)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
