@@ -287,16 +287,23 @@ async def test_device_card_shows_model_by_manufacturer(
     entry = _entry()
     await _setup(hass, entry)
     (device,) = dr.async_get(hass).devices.values()
-    assert device.model == "Rețele Electrice"
+    assert device.model == "Rețele Electrice România"
     assert device.manufacturer == "Alexandru Viziteu"
     assert f"{device.model} by {device.manufacturer}" == (
-        "Rețele Electrice by Alexandru Viziteu"
+        "Rețele Electrice România by Alexandru Viziteu"
     )
 
 
 @pytest.mark.usefixtures("patched_session")
+@pytest.mark.parametrize(
+    ("old_manufacturer", "old_model"),
+    [
+        ("Rețele Electrice România", "Loc de consum"),  # valorile din v0.1.2
+        ("Alexandru Viziteu", "Rețele Electrice"),  # valorile din v0.1.3
+    ],
+)
 async def test_existing_device_gets_new_manufacturer_and_model_on_setup(
-    hass: HomeAssistant, portal
+    hass: HomeAssistant, portal, old_manufacturer: str, old_model: str
 ) -> None:
     entry = _entry()
     entry.add_to_hass(hass)
@@ -304,13 +311,13 @@ async def test_existing_device_gets_new_manufacturer_and_model_on_setup(
         config_entry_id=entry.entry_id,
         identifiers={(DOMAIN, f"{entry.entry_id}_{POD}")},
         name=f"Rețele Electrice {POD[-4:]}",
-        manufacturer="Rețele Electrice România",
-        model="Loc de consum",
+        manufacturer=old_manufacturer,
+        model=old_model,
     )
     await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     new = dr.async_get(hass).async_get(old.id)
     assert new.manufacturer == "Alexandru Viziteu"
-    assert new.model == "Rețele Electrice"
+    assert new.model == "Rețele Electrice România"
     assert len(dr.async_get(hass).devices) == 1  # același device, nu unul nou
     assert new.identifiers == old.identifiers and new.name == old.name
