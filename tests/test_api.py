@@ -243,3 +243,30 @@ async def test_identity_separate_from_details(api: ReteleApi) -> None:
         "address": "Str. Fictiva 1, Oras Fictiv",
     }
     assert "SER12345" not in repr(result[POD].details)
+
+
+async def test_silent_expiry_empty_pod_list_triggers_relogin(
+    api: ReteleApi, portal
+) -> None:
+    """Sesiune expirată fără semnal: Aura întoarce SUCCESS cu listă goală."""
+    fake, _ = portal
+    await api.async_fetch([POD], include_history=False)
+    assert fake.logins == 1
+    fake.silent_expiry = True
+    fake.session_valid = False  # login-ul următor o restabilește
+    result = await api.async_fetch([POD], include_history=False)
+    assert fake.logins == 2
+    assert POD in result
+
+
+async def test_empty_account_after_fresh_login_is_not_looped(
+    api: ReteleApi, portal
+) -> None:
+    """Cont cu adevărat gol: un singur login pe ciclu, sesiunea nu rămâne marcată."""
+    fake, _ = portal
+    fake.records = []
+    assert await api.async_fetch([POD], include_history=False) == {}
+    assert fake.logins == 1
+    assert not api._authenticated
+    await api.async_fetch([POD], include_history=False)
+    assert fake.logins == 2  # ciclul următor reia login-ul

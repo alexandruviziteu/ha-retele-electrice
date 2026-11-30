@@ -119,6 +119,8 @@ class FakePortal:
         self.vf_params: list[str] = []
         self.status_override: int | None = None
         self.retry_after: str | None = None
+        # sesiune expirată „tăcut”: Aura răspunde SUCCESS cu listă goală
+        self.silent_expiry = False
 
     def app(self) -> web.Application:
         app = web.Application()
@@ -179,6 +181,9 @@ class FakePortal:
         if (r := self._guard()) is not None:
             return r
         form = await request.post()
+        if self.silent_expiry and not self.session_valid:
+            action = {"id": "1;a", "state": "SUCCESS", "returnValue": []}
+            return web.json_response({"actions": [action]})
         if not self.session_valid or form.get("aura.token") != TOKEN:
             return web.Response(
                 text='*/{"event":{"descriptor":"markup://aura:invalidSession"}}/*ERROR*/'

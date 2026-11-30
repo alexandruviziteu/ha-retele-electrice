@@ -310,3 +310,18 @@ async def test_warning_once_after_repeated_missing_index(
     fake.instant = INSTANT_OK
     await entry.runtime_data.async_refresh()
     assert "din nou disponibil" in caplog.text
+
+
+async def test_silent_expiry_recovers_without_unavailable(
+    hass, entry, portal, patched_session
+) -> None:
+    """Regresie: sesiune expirată tăcut nu lasă entitățile Unavailable."""
+    fake, _ = portal
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    fake.silent_expiry = True
+    fake.session_valid = False
+    await entry.runtime_data.async_refresh()
+    assert entry.runtime_data.last_update_success
+    assert fake.logins == 2
