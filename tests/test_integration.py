@@ -27,6 +27,7 @@ from custom_components.retele_electrice_ro.coordinator import (
     compute_cost,
 )
 
+from .helpers import enable_identity_sensors
 from .portal import FAKE_CNP, INSTANT_OK, PASSWORD, POD, USERNAME
 
 
@@ -68,6 +69,8 @@ def _state(hass: HomeAssistant, key: str):
 
 @pytest.mark.usefixtures("patched_session")
 async def test_setup_and_sensors(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    entry.add_to_hass(hass)
+    enable_identity_sensors(hass, entry)
     await _setup(hass, entry)
     assert entry.state is ConfigEntryState.LOADED
     assert float(_state(hass, "meter_index").state) == 8762.306
@@ -277,16 +280,16 @@ async def test_options_flow(hass: HomeAssistant, entry: MockConfigEntry) -> None
     result = await hass.config_entries.options.async_init(entry.entry_id)
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
-        {"scan_interval": 45, "reference_reading": "any", "price_per_kwh": 1.2},
+        {"scan_interval": 90, "reference_reading": "any", "price_per_kwh": 1.2},
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert entry.options["scan_interval"] == 45
+    assert entry.options["scan_interval"] == 90
     assert entry.options["reference_reading"] == "any"
     assert entry.options["price_per_kwh"] == 1.2
     # preț lipsă/0 => ieșit din opțiuni
     result = await hass.config_entries.options.async_init(entry.entry_id)
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {"scan_interval": 45, "reference_reading": "real"}
+        result["flow_id"], {"scan_interval": 90, "reference_reading": "real"}
     )
     assert "price_per_kwh" not in entry.options
 

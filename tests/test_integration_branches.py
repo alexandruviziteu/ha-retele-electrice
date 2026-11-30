@@ -28,6 +28,7 @@ from custom_components.retele_electrice_ro.const import (
     DOMAIN,
 )
 
+from .helpers import enable_identity_sensors
 from .portal import FAKE_CNP, PASSWORD, POD, SERIAL, USERNAME
 
 FORBIDDEN = (FAKE_CNP, SERIAL, "Nume Fictiv", "Strada Fictivă", PASSWORD)
@@ -45,6 +46,8 @@ async def test_no_personal_data_in_any_entity_state(
 ) -> None:
     """Regula CNP: nicio stare/atribut/registru/dispozitiv nu conține date personale."""
     caplog.set_level(logging.DEBUG)
+    entry.add_to_hass(hass)
+    enable_identity_sensors(hass, entry)
     await _setup(hass, entry)
     states = [s for s in hass.states.async_all() if s.entity_id.startswith("sensor.")]
     assert len(states) == 9
@@ -179,10 +182,10 @@ async def test_scan_interval_option_is_used(hass: HomeAssistant, portal) -> None
         domain=DOMAIN,
         unique_id=USERNAME,
         data={"username": USERNAME, "password": PASSWORD, "pods": [POD]},
-        options={CONF_SCAN_INTERVAL: 45},
+        options={CONF_SCAN_INTERVAL: 90},
     )
     await _setup(hass, entry)
-    assert entry.runtime_data.update_interval == timedelta(minutes=45)
+    assert entry.runtime_data.update_interval == timedelta(minutes=90)
 
 
 # ------------------------------------------------------------------ config flow

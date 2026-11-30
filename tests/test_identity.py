@@ -24,6 +24,7 @@ from custom_components.retele_electrice_ro.api import (
 )
 from custom_components.retele_electrice_ro.const import DOMAIN
 
+from .helpers import enable_identity_sensors
 from .portal import (
     FAKE_CNP,
     INSTANT_OK,
@@ -104,6 +105,8 @@ def test_identity_strips_whitespace() -> None:
 async def test_identity_sensors_show_values_and_nothing_else(
     hass: HomeAssistant, entry: MockConfigEntry
 ) -> None:
+    entry.add_to_hass(hass)
+    enable_identity_sensors(hass, entry)
     await _setup(hass, entry)
     states = {s.entity_id: s for s in _sensor_states(hass)}
     serial = next(s for e, s in states.items() if e.endswith("_meter_serial"))
@@ -144,6 +147,8 @@ async def test_identity_and_secrets_not_in_logs_on_any_path(
 ) -> None:
     fake, _ = portal
     caplog.set_level(logging.DEBUG)
+    entry.add_to_hass(hass)
+    enable_identity_sensors(hass, entry)
     await _setup(hass, entry)
     coordinator = entry.runtime_data
     await coordinator.async_refresh()
@@ -184,7 +189,7 @@ async def test_non_smart_pod_gets_only_non_reading_sensors(
         s.entity_id.split(".")[1].removeprefix("retele_electrice_" + POD.lower() + "_")
         for s in _sensor_states(hass)
     )
-    assert len(keys) == 4  # detalii, tip contor, serie, adresă
+    assert len(keys) == 2  # detalii, tip contor (serie/adresă: dezactivate implicit)
     assert not any(
         "index" in k or "cost" in k or "consumption_since" in k for k in keys
     )
