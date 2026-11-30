@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.2] - 2026-11-30
+
+### Modificat
+
+- Intervalul minim de actualizare este acum 60 de minute (implicit rămâne 60, maxim 1440). O valoare salvată mai mică se folosește ca 60, fără a modifica intrarea.
+- Senzorii „Serie contor” și „Adresă loc de consum” sunt dezactivați implicit; se pot activa din Entități. Se aplică instalărilor noi, cele existente își păstrează starea.
+- Numele dispozitivului conține doar ultimele 4 caractere ale codului locului de consum. Un dispozitiv existent își schimbă numele, iar ID-urile entităților rămân neschimbate; cine le vrea mai scurte le poate redenumi manual.
+
+### Adăugat
+
+- Fiecare login nou în portal apare în jurnal la nivel INFO, cu durata sesiunii anterioare în minute. Nu conține date personale.
+
 ## [0.1.1] - 2026-11-30
 
 ### Corectat

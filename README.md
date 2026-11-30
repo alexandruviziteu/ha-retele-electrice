@@ -6,7 +6,7 @@ Integrare custom (neoficială) pentru contul de pe `contulmeu.reteleelectrice.ro
 
 ## Ce primești
 
-Pentru fiecare loc de consum (POD) cu contor inteligent, un device „Rețele Electrice <POD>” cu senzorii:
+Pentru fiecare loc de consum (POD) cu contor inteligent, un device „Rețele Electrice <ultimele 4 caractere ale POD>” cu senzorii:
 
 - **Index instant** (kWh): indexul 1.8.0 de la ultima transmisie a contorului. Atribute: `last_updated`, `reading_date`.
 - **Ultima transmisie a contorului** (dată și oră): momentul transmis de contor, nu momentul interogării portalului.
@@ -15,7 +15,7 @@ Pentru fiecare loc de consum (POD) cu contor inteligent, un device „Rețele El
 - **Cost estimat** (RON): consum × prețul introdus în opțiuni. Este o estimare, nu o factură: nu include tarife reglementate, abonamente sau regularizări.
 - **Detalii loc de consum**, **Tip contor**, **Serie contor** și **Adresă loc de consum** (diagnostic).
 
-Nu se expun CNP-ul, titularul, e-mailul sau telefonul. Seria contorului și adresa locului de consum apar doar ca senzori de diagnostic și nu intră niciodată în loguri.
+Nu se expun CNP-ul, titularul, e-mailul sau telefonul. Seria contorului și adresa locului de consum sunt senzori de diagnostic dezactivați implicit; activează-i din Entități dacă ai nevoie (la instalările noi; cele existente își păstrează starea). Nu intră niciodată în loguri.
 
 ## Instalare
 
@@ -42,7 +42,7 @@ După instalare, setările se schimbă din *Setări → Dispozitive și servicii
 
 | Setare | Implicit | Ce face |
 |---|---|---|
-| **Interval de actualizare** | 60 min (minim 30, maxim 1440) | Cât de des se cere indexul instant. Istoricul citirilor se cere la cel mult 6 ore, indiferent de acest interval. |
+| **Interval de actualizare** | 60 min (minim 60, maxim 1440) | Cât de des se cere indexul instant. Istoricul citirilor se cere la cel mult 6 ore, indiferent de acest interval. |
 | **Citirea de referință** | Cea mai nouă citire, orice tip | Față de ce citire se calculează „Consum de la ultima citire”. Vezi mai jos. |
 | **Preț pe kWh** (RON, TVA inclus) | gol | Dacă îl completezi, apare „Cost estimat” = consum × preț. Fără preț, costul rămâne necunoscut. Se șterge golind câmpul. |
 
@@ -105,10 +105,6 @@ Logurile nu conțin parola, CNP-ul sau token-urile de sesiune. Când raportezi o
 Cod sub licență [MIT](LICENSE). Contribuțiile și raportările de probleme sunt binevenite.
 
 Iconița din `brand/` este un desen generic (cadran cu fulger), generat cu Claude (Anthropic) la cererea autorului și distribuit sub aceeași licență MIT. Nu folosește elemente grafice oficiale.
-
-## Susține proiectul
-
-Integrarea este și rămâne gratuită (MIT). Dacă îți e utilă și vrei să sprijini dezvoltarea altor integrări, poți face o donație **opțională** prin [Revolut](https://revolut.me/alexang9m9). Nu e necesară pentru folosirea integrării.
 
 ---
 
