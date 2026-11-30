@@ -46,7 +46,7 @@
         },
         "data_description": {
           "price_per_kwh": "Opțional. Fără preț, costul estimat rămâne indisponibil.",
-          "scan_interval": "Cât de des se cere indexul instant. Minim 30 de minute.",
+          "scan_interval": "Cât de des se cere indexul instant. Minim 60 de minute.",
           "reference_reading": "„Doar citirea reală” urmărește perioada de facturare (lunar). „Orice tip” include și citirile automate."
         }
       }

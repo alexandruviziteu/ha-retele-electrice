@@ -46,7 +46,7 @@
         },
         "data_description": {
           "price_per_kwh": "Optional. Without a price the estimated cost is unavailable.",
-          "scan_interval": "How often the instant index is requested. Minimum 30 minutes.",
+          "scan_interval": "How often the instant index is requested. Minimum 60 minutes.",
           "reference_reading": "“Real readings only” follows the billing period (monthly). “Any type” also includes automatic readings."
         }
       }
