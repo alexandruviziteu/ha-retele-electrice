@@ -1,0 +1,6 @@
+{
+  "name": "Rețele Electrice România",
+  "country": ["RO"],
+  "homeassistant": "2026.3.0",
+  "render_readme": true
+}
