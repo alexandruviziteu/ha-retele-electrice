@@ -1,0 +1,83 @@
+# Autoevaluare Integration Quality Scale (țintă: Bronze, spre Silver).
+# Informativ pentru integrări custom; starea o confirmă Vlad.
+rules:
+  action-setup:
+    status: exempt
+    comment: Fără acțiuni.
+  appropriate-polling:
+    status: done
+    comment: Implicit 60 min, minim 30 min; istoricul la cel mult 6 h.
+  brands:
+    status: done
+    comment: brand/icon.png și icon@2x.png, încărcate local (HA 2026.3+).
+  common-modules:
+    status: done
+    comment: coordinator.py, entity.py.
+  config-flow:
+    status: done
+  config-flow-test-coverage:
+    status: done
+    comment: config_flow.py acoperit 100% (tests/test_integration.py, test_integration_branches.py).
+  dependency-transparency:
+    status: exempt
+    comment: requirements goale; clientul e în api.py.
+  docs-actions:
+    status: exempt
+    comment: Fără acțiuni.
+  docs-high-level-description:
+    status: done
+    comment: README.
+  docs-installation-instructions:
+    status: done
+    comment: README.
+  docs-removal-instructions:
+    status: done
+    comment: README.
+  entity-event-setup:
+    status: exempt
+    comment: Polling prin coordinator.
+  entity-unique-id:
+    status: done
+  has-entity-name:
+    status: done
+  runtime-data:
+    status: done
+  test-before-configure:
+    status: done
+    comment: Login real în config flow.
+  test-before-setup:
+    status: done
+    comment: Primul refresh; ConfigEntryAuthFailed/UpdateFailed.
+  unique-config-entry:
+    status: done
+    comment: unique_id = e-mail în litere mici.
+  action-exceptions:
+    status: exempt
+    comment: Fără acțiuni.
+  config-entry-unloading:
+    status: done
+    comment: Descărcare prin async_unload_platforms; sesiunea se închide automat.
+  docs-configuration-parameters:
+    status: done
+    comment: README, Configurare.
+  docs-installation-parameters:
+    status: done
+    comment: README, Configurare.
+  entity-unavailable:
+    status: done
+    comment: Entitățile devin indisponibile la UpdateFailed.
+  integration-owner:
+    status: done
+    comment: codeowners în manifest.
+  log-when-unavailable:
+    status: done
+    comment: Gestionat de DataUpdateCoordinator.
+  parallel-updates:
+    status: done
+    comment: PARALLEL_UPDATES = 0 în sensor.py.
+  reauthentication-flow:
+    status: done
+    comment: După două eșecuri consecutive de login.
+  test-coverage:
+    status: done
+    comment: 99% confirmat de Vlad (103 teste).
