@@ -53,6 +53,10 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 
 REQUEST_TIMEOUT = aiohttp.ClientTimeout(total=30)
+
+# Creat o singură dată, la importul modulului (în executor), ca să nu citim
+# fișierul de fus orar de pe disc pe event loop.
+PORTAL_TZ = ZoneInfo(PORTAL_TIMEZONE)
 USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) HomeAssistant-retele_electrice_ro"
 MAX_JS_REDIRECTS = 4
 
@@ -235,17 +239,13 @@ def parse_number(value: Any) -> float | None:
     return number if math.isfinite(number) else None
 
 
-def _portal_tz() -> ZoneInfo:
-    return ZoneInfo(PORTAL_TIMEZONE)
-
-
 def parse_portal_datetime(value: Any) -> datetime | None:
     """`dd.mm.yyyy hh:mm:ss`, ora locală a României."""
     if not isinstance(value, str):
         return None
     try:
         return datetime.strptime(value.strip(), "%d.%m.%Y %H:%M:%S").replace(
-            tzinfo=_portal_tz()
+            tzinfo=PORTAL_TZ
         )
     except ValueError:
         return None
@@ -612,7 +612,7 @@ class ReteleApi:
             _LOGGER.debug("Index instant indisponibil pentru %s: %s", pod, err)
 
         if include_history:
-            end = datetime.now(_portal_tz()).replace(
+            end = datetime.now(PORTAL_TZ).replace(
                 hour=0, minute=0, second=0, microsecond=0
             )
             start = end - timedelta(days=HISTORY_WINDOW_DAYS)

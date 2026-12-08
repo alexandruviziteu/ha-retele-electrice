@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.5] - 2026-12-08
+
+### Corectat
+
+- Fusul orar al portalului (`Europe/Bucharest`) se încarcă o singură dată, la importul modulului, nu la fiecare citire. Astfel nu se mai citește de pe disc pe event loop-ul Home Assistant (cerință din review-ul HACS).
+
 ## [0.1.4] - 2026-11-30
 
 ### Modificat
