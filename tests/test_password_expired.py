@@ -250,6 +250,29 @@ async def test_reauth_with_old_password_shows_password_expired(
 
 
 @pytest.mark.usefixtures("patched_session")
+async def test_reauth_stores_new_password_keeps_other_data(
+    hass: HomeAssistant, entry: MockConfigEntry, portal
+) -> None:
+    """Fluxul real după expirare: parola nouă intră, e-mailul și POD-urile rămân."""
+    entry.add_to_hass(hass)
+    old = dict(entry.data)
+    result = await entry.start_reauth_flow(hass)
+    with (
+        patch(
+            "custom_components.retele_electrice_ro.config_flow.ReteleConfigFlow._login",
+            AsyncMock(return_value=(["x"], None)),
+        ),
+        patch.object(hass.config_entries, "async_schedule_reload"),
+    ):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {"password": NEW_PASSWORD}
+        )
+    assert result["reason"] == "reauth_successful"
+    assert entry.data == {**old, CONF_PASSWORD: NEW_PASSWORD}
+    assert entry.unique_id == USERNAME
+
+
+@pytest.mark.usefixtures("patched_session")
 async def test_reconfigure_success_updates_only_password(
     hass: HomeAssistant, entry: MockConfigEntry, portal
 ) -> None:

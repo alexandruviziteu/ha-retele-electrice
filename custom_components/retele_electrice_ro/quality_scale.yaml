@@ -85,7 +85,9 @@ rules:
     comment: Pas reconfigure (doar parola; e-mailul rămâne unique_id).
   repair-issues:
     status: done
-    comment: parolă expirată / login blocat pe pagină neașteptată (după 3 eșecuri consecutive).
+    comment: >-
+      login_unexpected_page: login blocat pe pagină neașteptată după 3 eșecuri
+      consecutive. Parola expirată detectată merge pe reauth, nu pe issue.
   test-coverage:
     status: done
-    comment: 99% confirmat de Vlad (103 teste).
+    comment: 99% confirmat de Vlad (208 teste, v3.3).
