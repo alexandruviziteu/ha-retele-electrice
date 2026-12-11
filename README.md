@@ -64,6 +64,15 @@ Exemplu, cu indexul instant 8765,1 kWh, ultima citire automată 8736,0 kWh și u
 
 Dacă nu există nicio citire potrivită în ultimele 90 de zile, „Index citit” și valorile derivate (consum, cost) sunt necunoscute; nu se alege o altă citire în loc.
 
+### Când portalul cere schimbarea parolei
+
+Portalul cere periodic (cam o dată la câteva luni) schimbarea parolei. Integrarea nu schimbă niciodată parola în locul tău și nu trimite nimic pe pagina de schimbare. Pașii:
+
+1. Intră pe `contulmeu.reteleelectrice.ro` și schimbă parola acolo.
+2. În Home Assistant apare notificarea **Reautentificare** pentru integrare: introdu parola nouă. Dacă vrei să nu aștepți notificarea, deschide *Setări → Dispozitive și servicii → Rețele Electrice România → ⋮ → **Reconfigurează*** și introdu parola nouă.
+
+Dacă login-ul se blochează de mai multe ori la rând pe o pagină pe care integrarea nu o recunoaște, apare și o problemă în *Setări → Reparații*. Cel mai des cauza e tot parola de schimbat; după ce merge din nou login-ul, problema dispare singură.
+
 ## Date personale și CNP
 
 Portalul cere codul fiscal (CNP) al titularului în apelurile pentru citiri. Integrarea îl primește de la portal, îl folosește doar pentru acele apeluri și nu îl salvează, nu îl loghează și nu îl expune. Parola se păstrează doar în config entry-ul Home Assistant.

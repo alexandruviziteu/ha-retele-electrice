@@ -18,7 +18,14 @@
       },
       "reauth_confirm": {
         "title": "Reautentificare",
-        "description": "Parola pentru {username} nu mai este acceptată. Introdu parola nouă.",
+        "description": "Portalul nu mai acceptă parola pentru {username}. Dacă ți-a cerut să o schimbi, fă asta întâi pe contulmeu.reteleelectrice.ro, apoi introdu aici parola nouă.",
+        "data": {
+          "password": "Parolă"
+        }
+      },
+      "reconfigure": {
+        "title": "Schimbă parola",
+        "description": "Introdu parola actuală a contului {username} de pe contulmeu.reteleelectrice.ro.",
         "data": {
           "password": "Parolă"
         }
@@ -28,11 +35,13 @@
       "invalid_auth": "E-mail sau parolă incorecte.",
       "cannot_connect": "Nu mă pot conecta la portal sau răspunsul nu a fost cel așteptat.",
       "no_pods": "Contul nu are locuri de consum.",
-      "unknown": "Eroare neașteptată."
+      "unknown": "Eroare neașteptată.",
+      "password_expired": "Portalul cere schimbarea parolei. Intră pe contulmeu.reteleelectrice.ro, schimbă parola acolo, apoi introdu parola nouă aici."
     },
     "abort": {
       "already_configured": "Contul este deja configurat.",
-      "reauth_successful": "Reautentificare reușită."
+      "reauth_successful": "Reautentificare reușită.",
+      "reconfigure_successful": "Parola a fost actualizată."
     }
   },
   "options": {
@@ -89,6 +98,12 @@
       "address": {
         "name": "Adresă loc de consum"
       }
+    }
+  },
+  "issues": {
+    "login_unexpected_page": {
+      "title": "Login-ul în portalul Rețele Electrice nu mai reușește",
+      "description": "Login-ul automat în portal nu mai reușește (pagină neașteptată după autentificare). Cel mai des, portalul cere schimbarea parolei: verifică pe contulmeu.reteleelectrice.ro, apoi folosește Reconfigurează."
     }
   }
 }

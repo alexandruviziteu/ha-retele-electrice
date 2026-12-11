@@ -18,7 +18,14 @@
       },
       "reauth_confirm": {
         "title": "Reauthentication",
-        "description": "The password for {username} is no longer accepted. Enter the new password.",
+        "description": "The portal no longer accepts the password for {username}. If it asked you to change it, do that first on contulmeu.reteleelectrice.ro, then enter the new password here.",
+        "data": {
+          "password": "Password"
+        }
+      },
+      "reconfigure": {
+        "title": "Change password",
+        "description": "Enter the current password of the {username} account on contulmeu.reteleelectrice.ro.",
         "data": {
           "password": "Password"
         }
@@ -28,11 +35,13 @@
       "invalid_auth": "Invalid email or password.",
       "cannot_connect": "Cannot connect to the portal or unexpected response.",
       "no_pods": "The account has no consumption places.",
-      "unknown": "Unexpected error."
+      "unknown": "Unexpected error.",
+      "password_expired": "The portal requires a password change. Go to contulmeu.reteleelectrice.ro, change the password there, then enter the new password here."
     },
     "abort": {
       "already_configured": "Account is already configured.",
-      "reauth_successful": "Reauthentication successful."
+      "reauth_successful": "Reauthentication successful.",
+      "reconfigure_successful": "The password has been updated."
     }
   },
   "options": {
@@ -89,6 +98,12 @@
       "address": {
         "name": "Consumption place address"
       }
+    }
+  },
+  "issues": {
+    "login_unexpected_page": {
+      "title": "Login to the Rețele Electrice portal keeps failing",
+      "description": "Automatic login to the portal keeps failing (unexpected page after sign-in). Most often the portal requires a password change: check on contulmeu.reteleelectrice.ro, then use Reconfigure."
     }
   }
 }
