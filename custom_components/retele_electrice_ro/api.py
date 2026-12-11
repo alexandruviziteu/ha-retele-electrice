@@ -88,12 +88,20 @@ class ReteleAuthError(ReteleError):
     """Portalul a respins autentificarea (formularul de login a reapărut)."""
 
 
+class ReteleCredentialsExpiredError(ReteleAuthError):
+    """Portalul cere schimbarea parolei (parolă expirată sau resetare forțată)."""
+
+
 class ReteleSessionExpiredError(ReteleError):
     """Sesiunea nu mai e validă; e nevoie de un login nou."""
 
 
 class ReteleResponseError(ReteleError):
     """Răspuns cu structură neașteptată (portalul s-a schimbat?)."""
+
+
+class ReteleLoginResponseError(ReteleResponseError):
+    """Răspuns neașteptat după trimiterea formularului de login."""
 
 
 class ReteleRateLimitError(ReteleError):
@@ -170,6 +178,28 @@ def parse_inputs(page: str) -> list[tuple[str, str, str]]:
 
 def has_login_form(page: str) -> bool:
     return "loginPage:loginForm:username" in page
+
+
+# Semnale Salesforce generale pentru „schimbă parola”. Neconfirmate încă pe acest
+# portal: se ajustează aici când avem pagina reală.
+_CHANGE_PASSWORD_PATH = "changepassword"
+_CHANGE_PASSWORD_FIELDS = ("newpassword", "verifynewpassword", "confirmpassword")
+
+
+def is_password_change_page(url: str | None, page: str | None) -> bool:
+    """Adevărat dacă URL-ul sau pagina indică o schimbare de parolă cerută."""
+    if url:
+        try:
+            path = URL(url).path
+        except ValueError:
+            path = url
+        if _CHANGE_PASSWORD_PATH in path.lower():
+            return True
+    if page:
+        for name, _, _ in parse_inputs(page):
+            if name.lower().endswith(_CHANGE_PASSWORD_FIELDS):
+                return True
+    return False
 
 
 @dataclass(frozen=True)
@@ -465,20 +495,12 @@ class ReteleApi:
                 "Referer": f"{self._base_url}{LOGIN_PATH}",
             },
         )
-        hops = 0
-        while not url.path.startswith(HOME_PATH):
-            if has_login_form(text):
-                raise ReteleAuthError("Autentificare respinsă de portal")
-            target = js_redirect_target(text)
-            if target is None or hops >= MAX_JS_REDIRECTS:
-                raise ReteleResponseError("Pagină neașteptată după login")
-            text, url = await self._request("GET", self._same_host(target))
-            hops += 1
-
-        self._aura_context = extract_aura_context(text)
-        self._aura_token = self._find_token()
-        if not self._aura_token:
-            raise ReteleResponseError("Tokenul de sesiune nu a fost găsit")
+        try:
+            await self._follow_login_redirects(text, url)
+        except ReteleAuthError:
+            raise
+        except ReteleResponseError as err:
+            raise ReteleLoginResponseError(str(err)) from None
         self._authenticated = True
         now = time.monotonic()
         if self._login_at is None:
@@ -489,6 +511,33 @@ class ReteleApi:
                 (now - self._login_at) // 60,
             )
         self._login_at = now
+
+    async def _follow_login_redirects(self, text: str, url: URL) -> None:
+        """Urmează salturile JS până la `/s/`; oprește la schimbarea parolei.
+
+        Pe pagina de schimbare a parolei nu se face nicio cerere (nici GET, nici
+        POST): parola o schimbă utilizatorul pe portal, niciodată integrarea.
+        """
+        hops = 0
+        while True:
+            if is_password_change_page(str(url), text):
+                raise ReteleCredentialsExpiredError("Portalul cere schimbarea parolei")
+            if url.path.startswith(HOME_PATH):
+                break
+            if has_login_form(text):
+                raise ReteleAuthError("Autentificare respinsă de portal")
+            target = js_redirect_target(text)
+            if target is None or hops >= MAX_JS_REDIRECTS:
+                raise ReteleResponseError("Pagină neașteptată după login")
+            if is_password_change_page(target, None):
+                raise ReteleCredentialsExpiredError("Portalul cere schimbarea parolei")
+            text, url = await self._request("GET", self._same_host(target))
+            hops += 1
+
+        self._aura_context = extract_aura_context(text)
+        self._aura_token = self._find_token()
+        if not self._aura_token:
+            raise ReteleResponseError("Tokenul de sesiune nu a fost găsit")
 
     async def async_login(self) -> None:
         """Login explicit (config flow)."""

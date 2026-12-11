@@ -77,7 +77,17 @@ rules:
     comment: PARALLEL_UPDATES = 0 în sensor.py.
   reauthentication-flow:
     status: done
-    comment: După două eșecuri consecutive de login.
+    comment: >-
+      Parolă respinsă: după două eșecuri consecutive de login. Portalul cere
+      schimbarea parolei: imediat, la primul ciclu.
+  reconfiguration-flow:
+    status: done
+    comment: Pas reconfigure (doar parola; e-mailul rămâne unique_id).
+  repair-issues:
+    status: done
+    comment: >-
+      login_unexpected_page: login blocat pe pagină neașteptată după 3 eșecuri
+      consecutive. Parola expirată detectată merge pe reauth, nu pe issue.
   test-coverage:
     status: done
-    comment: 99% confirmat de Vlad (103 teste).
+    comment: 99% confirmat de Vlad (208 teste, v3.3).

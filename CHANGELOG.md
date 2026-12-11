@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.0] - 2026-12-12
+
+### Adăugat
+
+- Pasul **Reconfigurează** (⋮ → Reconfigurează): schimbi parola din Home Assistant oricând, de exemplu imediat după ce ai schimbat-o pe portal. E-mailul nu se poate schimba aici.
+- Problemă în *Setări → Reparații* când login-ul se blochează de 3 ori la rând pe o pagină neașteptată după autentificare. Dispare singură la primul login reușit sau la descărcarea integrării.
+
+### Corectat
+
+- Parola expirată lăsa entitățile „Unavailable” fără notificare: când portalul cere schimbarea parolei, integrarea pornește acum reautentificarea imediat, la primul ciclu, fără alte login-uri cu parola veche. Integrarea nu schimbă niciodată parola și nu trimite nimic pe pagina de schimbare.
+- Reautentificarea, configurarea și reconfigurarea afișează „Portalul cere schimbarea parolei” în loc de „E-mail sau parolă incorecte” când e cazul.
+
 ## [0.1.5] - 2026-12-08
 
 ### Corectat

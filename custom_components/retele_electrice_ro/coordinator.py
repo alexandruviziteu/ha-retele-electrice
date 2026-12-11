@@ -10,6 +10,7 @@ from typing import Any
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
@@ -20,7 +21,9 @@ from .api import (
     PodSnapshot,
     ReteleApi,
     ReteleAuthError,
+    ReteleCredentialsExpiredError,
     ReteleError,
+    ReteleLoginResponseError,
     ReteleRateLimitError,
 )
 from .const import (
@@ -37,6 +40,15 @@ _LOGGER = logging.getLogger(__name__)
 
 # După atâtea cicluri consecutive fără index instant se avertizează o dată.
 STALE_CYCLES_WARNING = 3
+
+# După atâtea login-uri consecutive blocate pe o pagină neașteptată apare un
+# repair issue (plasă de siguranță dacă detectarea parolei expirate ratează).
+LOGIN_PAGE_FAILURES_ISSUE = 3
+ISSUE_LOGIN_UNEXPECTED_PAGE = "login_unexpected_page"
+
+
+def login_issue_id(entry_id: str) -> str:
+    return f"{ISSUE_LOGIN_UNEXPECTED_PAGE}_{entry_id}"
 
 
 @dataclass(frozen=True)
@@ -90,6 +102,7 @@ class ReteleCoordinator(DataUpdateCoordinator[dict[str, PodData]]):
         self._last: dict[str, PodData] = {}
         self._history_at: datetime | None = None
         self._auth_failures = 0
+        self._login_page_failures = 0
         self._stale_cycles = 0
         self._stale_warned = False
 
@@ -126,11 +139,37 @@ class ReteleCoordinator(DataUpdateCoordinator[dict[str, PodData]]):
                 self._stale_cycles,
             )
 
+    def _track_login_page_failure(self) -> None:
+        self._login_page_failures += 1
+        if self._login_page_failures == LOGIN_PAGE_FAILURES_ISSUE:
+            ir.async_create_issue(
+                self.hass,
+                DOMAIN,
+                login_issue_id(self.config_entry.entry_id),
+                is_fixable=False,
+                severity=ir.IssueSeverity.WARNING,
+                translation_key=ISSUE_LOGIN_UNEXPECTED_PAGE,
+            )
+
+    def _clear_login_issue(self) -> None:
+        if self._login_page_failures >= LOGIN_PAGE_FAILURES_ISSUE:
+            ir.async_delete_issue(
+                self.hass, DOMAIN, login_issue_id(self.config_entry.entry_id)
+            )
+        self._login_page_failures = 0
+
     async def _async_update_data(self) -> dict[str, PodData]:
         now = dt_util.utcnow()
         include_history = self._history_due(now)
         try:
             snapshots = await self.api.async_fetch(self._pods, include_history)
+        except ReteleCredentialsExpiredError:
+            # Semnal explicit: reauth imediat, fără încă un login cu parola veche.
+            _LOGGER.warning(
+                "Portalul cere schimbarea parolei; schimb-o pe "
+                "contulmeu.reteleelectrice.ro, apoi introdu-o în Home Assistant"
+            )
+            raise ConfigEntryAuthFailed("Portalul cere schimbarea parolei") from None
         except ReteleAuthError as err:
             # Un singur eșec poate fi trecător: abia al doilea consecutiv cere reauth.
             self._auth_failures += 1
@@ -143,9 +182,13 @@ class ReteleCoordinator(DataUpdateCoordinator[dict[str, PodData]]):
                 err.retry_after,
             )
             raise UpdateFailed(str(err)) from err
+        except ReteleLoginResponseError as err:
+            self._track_login_page_failure()
+            raise UpdateFailed(str(err)) from err
         except ReteleError as err:
             raise UpdateFailed(str(err)) from err
         self._auth_failures = 0
+        self._clear_login_issue()
 
         if not snapshots:
             raise UpdateFailed("Niciun loc de consum selectat nu a fost găsit în cont")

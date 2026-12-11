@@ -6,11 +6,17 @@ import aiohttp
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME, Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
 
 from .api import ReteleApi
-from .const import CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL, MIN_SCAN_INTERVAL
-from .coordinator import ReteleCoordinator
+from .const import (
+    CONF_SCAN_INTERVAL,
+    DEFAULT_SCAN_INTERVAL,
+    DOMAIN,
+    MIN_SCAN_INTERVAL,
+)
+from .coordinator import ReteleCoordinator, login_issue_id
 
 PLATFORMS = [Platform.SENSOR]
 
@@ -34,4 +40,5 @@ async def async_setup_entry(hass: HomeAssistant, entry: ReteleConfigEntry) -> bo
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ReteleConfigEntry) -> bool:
+    ir.async_delete_issue(hass, DOMAIN, login_issue_id(entry.entry_id))
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)

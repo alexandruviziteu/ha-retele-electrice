@@ -1,4 +1,4 @@
-"""Config flow: login, alegerea locurilor de consum, reauth și opțiuni."""
+"""Config flow: login, locuri de consum, reauth, reconfigurare și opțiuni."""
 
 from __future__ import annotations
 
@@ -22,6 +22,7 @@ from .api import (
     ReteleApi,
     ReteleAuthError,
     ReteleConnectionError,
+    ReteleCredentialsExpiredError,
     ReteleError,
 )
 from .const import (
@@ -67,6 +68,8 @@ class ReteleConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> tuple[list[str], str | None]:
         try:
             pods = await _api(self.hass, username, password).async_list_pods()
+        except ReteleCredentialsExpiredError:
+            return [], "password_expired"
         except ReteleAuthError:
             return [], "invalid_auth"
         except ReteleConnectionError:
@@ -163,6 +166,32 @@ class ReteleConfigFlow(ConfigFlow, domain=DOMAIN):
                 )
         return self.async_show_form(
             step_id="reauth_confirm",
+            data_schema=vol.Schema({vol.Required(CONF_PASSWORD): PASSWORD_SELECTOR}),
+            description_placeholders={"username": entry.data[CONF_USERNAME]},
+            errors=errors,
+        )
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Schimbă parola oricând (de exemplu după ce a fost schimbată pe portal).
+
+        E-mailul nu se editează: alt e-mail înseamnă alt cont, deci altă intrare.
+        """
+        entry = self._get_reconfigure_entry()
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            _, error = await self._login(
+                entry.data[CONF_USERNAME], user_input[CONF_PASSWORD]
+            )
+            if error:
+                errors["base"] = error
+            else:
+                return self.async_update_reload_and_abort(
+                    entry, data_updates={CONF_PASSWORD: user_input[CONF_PASSWORD]}
+                )
+        return self.async_show_form(
+            step_id="reconfigure",
             data_schema=vol.Schema({vol.Required(CONF_PASSWORD): PASSWORD_SELECTOR}),
             description_placeholders={"username": entry.data[CONF_USERNAME]},
             errors=errors,

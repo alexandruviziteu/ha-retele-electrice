@@ -33,6 +33,17 @@ LOGIN_PAGE = """<html><form id="loginPage:loginForm" method="post">
 <a onclick="jsfcljs(document.getElementById('loginPage:loginForm'),'loginPage:loginForm:j_id77,loginPage:loginForm:j_id77','');">Login</a>
 </form></html>"""
 
+# Pagina Salesforce generică de schimbare a parolei (ipoteză, fără date reale).
+CHANGE_PASSWORD_PATH = "/_ui/system/security/ChangePassword"
+FORCE_PW_PATH = "/secur/forcepw"
+CHANGE_PASSWORD_FORM = """<html><form id="thePage:cpForm" method="post">
+<input type="hidden" name="com.salesforce.visualforce.ViewState" value="vs"/>
+<input type="password" name="thePage:cpForm:currentpassword" value=""/>
+<input type="password" name="thePage:cpForm:newpassword" value=""/>
+<input type="password" name="thePage:cpForm:verifynewpassword" value=""/>
+</form></html>"""
+UNEXPECTED_PAGE = "<html><p>Pagină de întreținere</p></html>"
+
 HOME_PAGE = f'<html><script src="/s/sfsites/l/{CONTEXT_URL}/app.js"></script></html>'
 
 
@@ -121,9 +132,22 @@ class FakePortal:
         self.retry_after: str | None = None
         # sesiune expirată „tăcut”: Aura răspunde SUCCESS cu listă goală
         self.silent_expiry = False
+        # parolă expirată: None, "redirect" (salt JS spre ChangePassword) sau
+        # "form" (doar formularul, pe o cale fără „changepassword”)
+        self.password_expired: str | None = None
+        # după login, o pagină fără redirecționare (structură necunoscută)
+        self.unexpected_after_login = False
+        self.requests: list[tuple[str, str]] = []
+
+    @web.middleware
+    async def _log(self, request: web.Request, handler: Any) -> web.StreamResponse:
+        self.requests.append((request.method, request.path))
+        return await handler(request)
 
     def app(self) -> web.Application:
-        app = web.Application()
+        app = web.Application(middlewares=[self._log])
+        app.router.add_route("*", CHANGE_PASSWORD_PATH, self.change_password)
+        app.router.add_route("*", FORCE_PW_PATH, self.force_pw)
         app.router.add_get("/PEDRO_SiteLogin", self.login_get)
         app.router.add_post("/PEDRO_SiteLogin", self.login_post)
         app.router.add_get("/redir", self.redir)
@@ -156,12 +180,31 @@ class FakePortal:
         )
         if not ok:
             return web.Response(text=LOGIN_PAGE, content_type="text/html")
+        if self.password_expired == "redirect":
+            return web.Response(
+                text=f"<script>window.location.href='{CHANGE_PASSWORD_PATH}"
+                "?retURL=%2Fs%2F';</script>",
+                content_type="text/html",
+            )
+        if self.password_expired == "form":
+            return web.Response(
+                text=f"<script>window.location.href='{FORCE_PW_PATH}';</script>",
+                content_type="text/html",
+            )
+        if self.unexpected_after_login:
+            return web.Response(text=UNEXPECTED_PAGE, content_type="text/html")
         self.session_valid = True
         # două salturi JS, cu escape-uri \x și \/ ca pe portal
         return web.Response(
             text="<script>window.location.href='\\/redir';</script>",
             content_type="text/html",
         )
+
+    async def change_password(self, request: web.Request) -> web.Response:
+        return web.Response(text=CHANGE_PASSWORD_FORM, content_type="text/html")
+
+    async def force_pw(self, request: web.Request) -> web.Response:
+        return web.Response(text=CHANGE_PASSWORD_FORM, content_type="text/html")
 
     async def redir(self, request: web.Request) -> web.Response:
         return web.Response(
