@@ -1,6 +1,6 @@
 # Changelog
 
-## [Nerelansat]
+## [0.2.0] - 2026-12-12
 
 ### Adăugat
 
